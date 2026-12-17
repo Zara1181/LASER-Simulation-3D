@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>LASERLAB 3D — Interactive Laser Physics Sandbox</title>
+<meta name="description" content="A fully interactive 3D laser physics sandbox: resonators, interferometers, diffraction, polarization, nonlinear optics and a custom optical bench builder." />
+<meta name="theme-color" content="#04060b" />
+<link rel="icon" type="image/svg+xml" href="favicon.svg" />
+<link rel="manifest" href="manifest.webmanifest" />
+
+<link rel="stylesheet" href="vendor/fonts/fonts.css" />
+<link rel="stylesheet" href="vendor/katex/katex.min.css" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div id="app">
+
+  <!-- ===================== TOP BAR ===================== -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="34" height="34">
+          <defs>
+            <linearGradient id="lg" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#ff3b5c"/>
+              <stop offset="1" stop-color="#ff9a3b"/>
+            </linearGradient>
+          </defs>
+          <rect x="4" y="19" width="13" height="10" rx="3" fill="#132030" stroke="#2a3d55"/>
+          <rect x="17" y="22.5" width="22" height="3" rx="1.5" fill="url(#lg)"/>
+          <circle cx="40" cy="24" r="4" fill="#ff3b5c" opacity="0.35"/>
+          <circle cx="40" cy="24" r="2" fill="#ff8a9e"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>LASER<span>LAB</span> <em>3D</em></h1>
+        <p>Interactive laser physics sandbox</p>
+      </div>
+    </div>
+
+    <div class="topbar-center" id="top-stats">
+      <div class="topstat"><span class="topstat-k">Experiment</span><span class="topstat-v" id="stat-exp">—</span></div>
+      <div class="topstat"><span class="topstat-k">Sim clock</span><span class="topstat-v" id="stat-clock">0.0 s</span></div>
+      <div class="topstat"><span class="topstat-k">Rendering</span><span class="topstat-v" id="stat-fps">— fps</span></div>
+    </div>
+
+    <div class="topbar-actions">
+      <div class="panel-switches" role="group" aria-label="Show or hide the side panels">
+        <button class="icon-btn compact" id="btn-panel-left" title="Show or hide the experiment list" aria-label="Show or hide the experiment list" aria-pressed="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path d="M5 9h2M5 13h2M5 17h2"/></svg>
+          <span>List</span>
+        </button>
+        <button class="icon-btn compact" id="btn-panel-right" title="Show or hide the controls &amp; data panel" aria-label="Show or hide the controls and data panel" aria-pressed="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/><path d="M17 9h2M17 13h2M17 17h2"/></svg>
+          <span>Panel</span>
+        </button>
+      </div>
+      <button class="icon-btn" id="btn-graph" title="Open the live graph window for a custom bench" aria-label="Open the live graph" hidden>
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4v16h16"/><path d="M7 15l3.5-4.5 3 2.5L20 6"/></svg>
+        <span>Graph</span>
+      </button>
+      <button class="icon-btn" id="btn-labels" title="Show or hide part labels" aria-label="Show or hide part labels" aria-pressed="true">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h9l4 5-4 5H3z"/><path d="M17 9h4M17 15h4"/></svg>
+        <span>Labels</span>
+      </button>
+      <button class="icon-btn" id="btn-quality" title="Lite mode: no bloom and a lower render scale, for weak GPUs" aria-label="Lite mode" aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2 4.5 13.5H11l-1 8.5 8.5-11.5H12z"/></svg>
+        <span>Lite</span>
+      </button>
+      <button class="icon-btn" id="btn-home" title="Home · University of Kurdistan–Iran" aria-label="Home">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>
+        <span>Home</span>
+      </button>
+      <button class="icon-btn" id="btn-help" title="Help & shortcuts" aria-label="Help">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.6 2.6 0 1 1 3.3 2.5c-.7.2-1 .8-1 1.5v.5"/><circle cx="12" cy="17" r="0.6" fill="currentColor"/></svg>
+        <span>Help</span>
+      </button>
+      <button class="accent-btn" id="btn-add-setup" title="Add new setup" aria-label="Add new setup">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+        <span class="add-label">Add new setup</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===================== LEFT SIDEBAR ===================== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="exp-search" type="text" placeholder="Search experiments…" autocomplete="off" />
+      </div>
+    </div>
+    <div class="exp-list" id="exp-list"></div>
+    <div class="sidebar-footer">
+      <div class="sf-row">
+        <span class="sf-dot"></span>
+        <span id="sf-count">35 simulations online</span>
+      </div>
+      <p>Every value is computed from real optics equations, live.</p>
+    </div>
+  </aside>
+
+  <!-- ===================== 3D STAGE ===================== -->
+  <main class="stage" id="stage">
+    <canvas id="scene"></canvas>
+    <div id="labels" class="labels" aria-hidden="true"></div>
+
+    <div class="stage-top">
+      <div class="stage-chip">
+        <span class="pulse-dot"></span>
+        <div>
+          <div class="stage-chip-title" id="stage-title">Michelson Interferometer</div>
+          <div class="stage-chip-sub" id="stage-sub">Live optical bench · drag to orbit</div>
+        </div>
+      </div>
+      <div class="camera-actions" id="camera-actions">
+        <button class="cam-btn" data-cam="perspective" title="Perspective view">Persp</button>
+        <button class="cam-btn" data-cam="top" title="Top view">Top</button>
+        <button class="cam-btn" data-cam="side" title="Side view">Side</button>
+        <button class="cam-btn" data-cam="focus" title="Focus the detector">Focus</button>
+      </div>
+    </div>
+
+    <div class="stage-bottom">
+      <div class="transport">
+        <button class="transport-btn primary" id="btn-play" title="Pause / play (Space)">
+          <svg class="ic-pause" viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+          <svg class="ic-play" viewBox="0 0 24 24" width="17" height="17" fill="currentColor" style="display:none"><path d="M8 5.5v13l11-6.5z"/></svg>
+        </button>
+        <button class="transport-btn" id="btn-step" title="Advance one frame">Step</button>
+        <button class="transport-btn" id="btn-reset-exp" title="Reset parameters (R)">Reset</button>
+        <div class="speed-control">
+          <label for="speed">TIME</label>
+          <input id="speed" type="range" min="0.1" max="2.5" step="0.1" value="1" />
+          <span id="speed-val">1.0×</span>
+        </div>
+        <div class="transport-sep"></div>
+        <button class="transport-btn" id="btn-share" title="Copy link to this experiment">Share</button>
+      </div>
+      <div class="stage-hint" id="stage-hint">Drag orbit · scroll zoom · right-drag pan</div>
+    </div>
+
+    <div class="safety-tag" title="This is a simulation. Never look into a real laser beam.">
+      <span>⚠</span> CLASS 4 · SIMULATION ONLY
+    </div>
+  </main>
+
+  <!-- ===================== RIGHT INSPECTOR ===================== -->
+  <aside class="inspector" id="inspector">
+    <div class="inspector-head">
+      <div class="eyebrow" id="exp-category">INTERFERENCE</div>
+      <h2 id="exp-title">Michelson Interferometer</h2>
+      <p id="exp-blurb">Split one beam, send it down two arms and recombine it. Every half-wavelength of mirror motion shifts the fringes by one full period.</p>
+      <div class="model-note" id="exp-model" hidden></div>
+    </div>
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="controls" role="tab">Controls &amp; data</button>
+      <button class="tab" data-tab="theory" role="tab">Theory</button>
+    </div>
+    <div class="inspector-body">
+      <section class="tab-panel active" id="tab-controls">
+        <div class="readouts" id="readouts"></div>
+        <div class="controls" id="controls"></div>
+        <div class="plot-card">
+          <div class="plot-head">
+            <span id="plot-title">Signal</span>
+            <span class="plot-tools">
+              <button class="plot-tool" id="btn-plot-csv" type="button" title="Download the plotted series as a CSV file">CSV</button>
+              <button class="plot-tool" id="btn-plot-png" type="button" title="Download this plot as a PNG image">PNG</button>
+              <button class="plot-tool" id="btn-plot-py" type="button" title="Get a Python (matplotlib) script that re-plots this graph">PY</button>
+              <button class="plot-tool" id="btn-plot-data" type="button" title="Overlay your own measured x,y data (CSV or text) on this plot">+ Data</button>
+              <button class="plot-tool" id="btn-plot-clear" type="button" title="Remove the measured-data overlay" hidden>Clear</button>
+              <span class="plot-badge" id="plot-badge">LIVE</span>
+            </span>
+          </div>
+          <canvas id="plot"></canvas>
+          <input type="file" id="plot-data-file" accept=".csv,.txt,text/csv,text/plain" hidden />
+          <div class="plot-caption" id="plot-caption"></div>
+        </div>
+        <div class="insight" id="insight"></div>
+      </section>
+      <section class="tab-panel theory" id="tab-theory"></section>
+    </div>
+    <div class="inspector-foot">
+      <span id="foot-eq">λ = 632.8 nm</span>
+      <span id="foot-mode">Real-time solver</span>
+    </div>
+  </aside>
+
+  <div class="panel-backdrop" id="panel-backdrop" hidden></div>
+
+  <button class="mobile-toggle left" id="toggle-left" type="button" aria-label="Toggle experiment list">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+  </button>
+  <button class="mobile-toggle right" id="toggle-right" type="button" aria-label="Toggle controls">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h16"/></svg>
+  </button>
+</div>
+
+<!-- ===================== HOME / WELCOME ===================== -->
+<section class="home" id="home" aria-hidden="true">
+  <div class="home-bg" aria-hidden="true">
+    <div class="home-grid"></div>
+    <div class="home-glow a"></div>
+    <div class="home-glow b"></div>
+    <div class="home-beam"></div>
+  </div>
+
+  <header class="home-top">
+    <button class="home-brand" id="home-brand" type="button" title="LASERLAB 3D home">
+      <span class="home-brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="30" height="30">
+          <rect x="4" y="19" width="13" height="10" rx="3" fill="#0b1622" stroke="#2a4a5c"/>
+          <rect x="17" y="22.5" width="22" height="3" rx="1.5" fill="#35e6c2"/>
+          <circle cx="40" cy="24" r="4" fill="#35e6c2" opacity="0.3"/>
+          <circle cx="40" cy="24" r="2" fill="#bafff2"/>
+        </svg>
+      </span>
+      <span class="home-brand-text"><b>LASER<span>LAB</span> 3D</b><small>University of Kurdistan · Iran</small></span>
+    </button>
+    <nav class="home-nav" aria-label="Home navigation">
+      <button class="home-link" id="home-to-lab" type="button">Laboratory</button>
+      <button class="home-link" id="home-path" type="button">Learning path</button>
+      <button class="home-link" id="home-to-help" type="button">Guide</button>
+      <button class="accent-btn home-enter-mini" id="home-enter-top" type="button">Enter Lab</button>
+    </nav>
+  </header>
+
+  <main class="home-main">
+    <div class="home-crest-wrap">
+      <div class="home-crest">
+        <img class="uok-logo" src="assets/uok-logo.png"
+             alt="Official seal of the University of Kurdistan–Iran" width="240" height="240" />
+      </div>
+      <div class="home-crest-caption">
+        <span>UNIVERSITY OF KURDISTAN</span>
+        <small>Iran · Department of Physics</small>
+      </div>
+    </div>
+
+    <div class="home-copy">
+      <div class="home-eyebrow"><span class="home-eyebrow-dot"></span> Graduate laser-physics workbench</div>
+      <h1>Welcome to <span>LASERLAB 3D</span></h1>
+      <p class="home-lead">
+        A complete, live optical bench for resonators, interferometers, diffraction,
+        polarization, nonlinear optics and user-built experiments — every number comes
+        from the real equations, not a scripted animation.
+      </p>
+      <div class="home-actions">
+        <button class="accent-btn home-cta" id="home-enter" type="button">
+          <span>Enter the laboratory</span>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+        <button class="home-secondary" id="home-catalog" type="button">Browse the catalogue</button>
+      </div>
+      <div class="home-stats">
+        <div><b id="home-builtin-count">35</b><span>built-in experiments</span></div>
+        <div><b>90+</b><span>catalogue components</span></div>
+        <div><b>5</b><span>physics solvers</span></div>
+        <div><b>Live</b><span>user-defined graphs</span></div>
+      </div>
+    </div>
+  </main>
+
+  <div class="home-features">
+    <article><span class="home-ico">◈</span><h3>Resonators that behave</h3><p>One-way input couplers, curved mirrors and output couplers with real round-trip power.</p></article>
+    <article><span class="home-ico">χ⁽²⁾</span><h3>Nonlinear optics</h3><p>Sellmeier indices, measured acceptances, deff, QPM synthesis and sinc² phase mismatch — BiBO included.</p></article>
+    <article><span class="home-ico">◫</span><h3>Build your own</h3><p>Drag a full catalogue onto the table and plot any signal with the live graph window.</p></article>
+  </div>
+
+  <footer class="home-foot">
+    <span class="home-author">Designed &amp; authored by <b>Zardasht Kamaran</b></span>
+    <span>LASERLAB 3D · University of Kurdistan–Iran</span>
+    <span>For teaching and simulation only · never look into a real laser</span>
+  </footer>
+</section>
+
+<div id="modal-root"></div>
+<div id="toast-root" class="toast-root"></div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three/three.module.js",
+    "three/addons/": "./vendor/three/examples/jsm/"
+  }
+}
+</script>
+<script src="vendor/katex/katex.min.js"></script>
+<script src="vendor/katex/contrib/auto-render.min.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

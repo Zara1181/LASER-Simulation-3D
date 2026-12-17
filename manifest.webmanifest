@@ -1,0 +1,13 @@
+{
+  "name": "LASERLAB 3D — Interactive Laser Physics Sandbox",
+  "short_name": "LASERLAB 3D",
+  "description": "Interactive 3D laser physics sandbox for teaching and simulation.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#04060b",
+  "theme_color": "#04060b",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
